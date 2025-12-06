@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phenytoin TDM Calculator ✨</title>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-color: #66c2a5; /* Soft Mint */
+            --primary-hover: #57a88d;
+            --secondary-color: #fc8d62; /* Soft Coral */
+            --bg-color: #fdfbf7; /* Warm White */
+            --card-bg: #ffffff;
+            --text-color: #555;
+            --accent-blue: #8da0cb;
+            --soft-red: #e78ac3;
+            --shadow: 0 10px 30px rgba(0,0,0,0.05);
+            --radius: 16px;
+        }
+
+        body {
+            font-family: 'Prompt', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 700px;
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--primary-color);
+            font-weight: 600;
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+            text-shadow: 2px 2px 0px rgba(0,0,0,0.05);
+        }
+        
+        .subtitle {
+            text-align: center;
+            font-size: 0.9rem;
+            color: #999;
+            margin-bottom: 25px;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 25px;
+            transition: transform 0.2s ease;
+            border: 2px solid white;
+        }
+        
+        .card:hover {
+            transform: translateY(-2px);
+        }
+
+        .card-header {
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: var(--accent-blue);
+            margin-bottom: 15px;
+            border-bottom: 2px dashed #eee;
+            padding-bottom: 10px;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 25px;
+            background: #eee;
+            padding: 5px;
+            border-radius: 50px;
+            width: fit-content;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .tab-btn {
+            padding: 10px 20px;
+            border: none;
+            cursor: pointer;
+            font-family: 'Prompt', sans-serif;
+            font-size: 0.95rem;
+            border-radius: 50px;
+            background: transparent;
+            color: #777;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn.active {
+            background: white;
+            color: var(--primary-color);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            font-weight: 600;
+        }
+        
+        /* Forms */
+        .input-row {
+            display: flex;
+            gap: 15px;
+        }
+        .input-row > div { flex: 1; }
+
+        .form-group { margin-bottom: 15px; }
+        label { 
+            display: block; 
+            margin-bottom: 6px; 
+            font-weight: 500; 
+            font-size: 0.95rem;
+            color: #666;
+        }
+        
+        input[type="number"], select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #eee;
+            border-radius: 12px;
+            font-family: 'Prompt', sans-serif;
+            font-size: 1rem;
+            box-sizing: border-box;
+            background: #fafafa;
+            transition: all 0.3s;
+            color: #333;
+        }
+
+        input[type="number"]:focus, select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            background: white;
+            box-shadow: 0 0 0 4px rgba(102, 194, 165, 0.1);
+        }
+
+        /* Buttons */
+        .btn-calc {
+            width: 100%;
+            padding: 14px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-family: 'Prompt', sans-serif;
+            font-weight: 500;
+            cursor: pointer;
+            margin-top: 15px;
+            box-shadow: 0 4px 15px rgba(102, 194, 165, 0.4);
+            transition: all 0.2s;
+        }
+        
+        .btn-calc:hover {
+            background-color: var(--primary-hover);
+            transform: scale(1.02);
+        }
+        
+        .btn-calc:active {
+            transform: scale(0.98);
+        }
+
+        /* Checkbox */
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #fff5f5;
+            padding: 10px 15px;
+            border-radius: 10px;
+            border: 1px solid #ffe0e0;
+            cursor: pointer;
+        }
+        input[type="checkbox"] {
+            accent-color: var(--soft-red);
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        /* Results & Logic Display */
+        .content-section { display: none; animation: slideIn 0.4s ease; }
+        .content-section.active { display: block; }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-box {
+            background-color: #f0f9f6;
+            border: 2px dashed var(--primary-color);
+            color: #2c3e50;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+            display: none;
+            text-align: center;
+            position: relative;
+        }
+        
+        .result-box strong { color: var(--primary-hover); }
+
+        .warning {
+            color: #b76e00;
+            background-color: #fff8e1;
+            border: 1px solid #ffe082;
+            padding: 12px;
+            margin-top: 15px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .warning::before {
+            content: '⚠️';
+            font-size: 1.2rem;
+        }
+
+        #vpa_section {
+            display: none;
+            margin-top: 15px;
+            padding: 15px;
+            background: #fff0f6;
+            border: 1px solid #f8d7da;
+            border-radius: 12px;
+        }
+
+        .note {
+            font-size: 0.8rem;
+            color: #aaa;
+            margin-top: 6px;
+            font-style: italic;
+        }
+
+        #bw-display {
+            background: #eef2f7;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            color: #666;
+            text-align: center;
+            margin-top: 10px;
+            font-weight: 500;
+        }
+        
+        .footer {
+            margin-top: 40px;
+            color: #ccc;
+            font-size: 0.8rem;
+            text-align: center;
+        }
+        .footer strong { color: var(--accent-blue); font-weight: 500; }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .input-row { flex-direction: column; gap: 0; }
+            .tabs { width: 100%; justify-content: space-between; padding: 3px; }
+            .tab-btn { padding: 8px 10px; font-size: 0.8rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>✨ Phenytoin TDM ✨</h1>
+        <div class="subtitle">เครื่องมือช่วยคาดการณ์ระดับยา</div>
+        
+        <div class="card">
+            <div class="card-header">👤 ข้อมูลผู้ป่วย (Patient Data)</div>
+            
+            <div class="input-row">
+                <div class="form-group">
+                    <label>เพศ (Sex)</label>
+                    <select id="sex">
+                        <option value="male">👨🏻 ชาย (Male)</option>
+                        <option value="female">👩🏻 หญิง (Female)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>ส่วนสูง (cm)</label>
+                    <input type="number" id="height" placeholder="เช่น 160">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>น้ำหนักจริง (kg)</label>
+                <input type="number" id="actualWeight" placeholder="เช่น 55">
+            </div>
+            
+            <div id="bw-display">กรุณากรอกส่วนสูงและน้ำหนักเพื่อคำนวณ IBW</div>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="openTab(1)">🐣 เริ่มต้น</button>
+            <button class="tab-btn" onclick="openTab(2)">💊 ปรับยา</button>
+            <button class="tab-btn" onclick="openTab(3)">🛑 หยุดยา</button>
+        </div>
+
+        <div id="tab1" class="content-section active">
+            <div class="card">
+                <div class="card-header">1. ผู้ป่วยใหม่ (Start Dose)</div>
+                <div class="note" style="margin-bottom:15px;">*กรณีไม่ได้รับ VPA, Albumin ปกติ และยังไม่เคยได้รับยา</div>
+                
+                <div class="form-group">
+                    <label>ขนาดยาที่ต้องการสั่งจ่าย (mg/day)</label>
+                    <input type="number" id="dose_init" placeholder="เช่น 200, 300">
+                </div>
+                
+                <button class="btn-calc" onclick="calcInitial()">🔮 ทำนายระดับยา (Predict)</button>
+                <div id="result_init" class="result-box"></div>
+            </div>
+        </div>
+
+        <div id="tab2" class="content-section">
+            <div class="card">
+                <div class="card-header">2. ปรับขนาดยา (Adjustment)</div>
+                
+                <div class="input-row">
+                    <div class="form-group">
+                        <label>Dose ปัจจุบัน (mg/day)</label>
+                        <input type="number" id="dose_adj" placeholder="Dose ที่กินอยู่">
+                    </div>
+                    <div class="form-group">
+                        <label>ระดับยา PHT ที่วัดได้</label>
+                        <input type="number" id="level_ss" placeholder="mg/L (Steady state)">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Albumin (g/dL)</label>
+                    <input type="number" id="albumin" placeholder="ปกติ = 4.4" value="4.4">
+                </div>
+
+                <div class="form-group">
+                    <label>กรณีพิเศษ (Interaction)</label>
+                    <label class="checkbox-group">
+                        <input type="checkbox" id="has_vpa" onchange="toggleVPA()">
+                        <span>ได้รับ Valproic Acid (VPA) ร่วมด้วย?</span>
+                    </label>
+                </div>
+
+                <div id="vpa_section">
+                    <label style="color:var(--soft-red);">🩸 ระบุระดับยา VPA (mg/L)</label>
+                    <input type="number" id="vpa_level" placeholder="เช่น 50, 80">
+                </div>
+                
+                <hr style="border:0; border-top:1px dashed #eee; margin: 20px 0;">
+                
+                <div class="form-group">
+                    <label>🎯 ขนาดยาใหม่ที่ต้องการ (New Dose Target)</label>
+                    <input type="number" id="dose_target_adj" placeholder="ระบุเพื่อทำนายระดับยาใหม่">
+                </div>
+
+                <button class="btn-calc" onclick="calcAdjustment()">📊 คำนวณผล (Calculate)</button>
+                <div id="result_adj" class="result-box"></div>
+            </div>
+        </div>
+
+        <div id="tab3" class="content-section">
+            <div class="card">
+                <div class="card-header">3. ระดับยาเกินขนาด (High Level)</div>
+                <div class="note" style="color:var(--soft-red); margin-bottom:15px;">*ระบบจะคำนวณ Vmax จากขนาดยาเดิมก่อน</div>
+
+                <div class="form-group">
+                    <label>Dose ปัจจุบัน (Current Dose)</label>
+                    <input type="number" id="dose_hold" placeholder="mg/day">
+                </div>
+
+                <div class="input-row">
+                    <div class="form-group">
+                        <label>ระดับยาปัจจุบัน (Measured)</label>
+                        <input type="number" id="c_current" placeholder="mg/L">
+                    </div>
+                    <div class="form-group">
+                        <label>เป้าหมายที่ต้องการ (Target)</label>
+                        <input type="number" id="c_target_hold" value="15" placeholder="mg/L">
+                    </div>
+                </div>
+
+                <button class="btn-calc" style="background-color: var(--secondary-color);" onclick="calcHoldTime()">⏱️ คำนวณวันหยุดยา (Hold Time)</button>
+                <div id="result_hold" class="result-box"></div>
+            </div>
+        </div>
+
+        <div class="footer">
+            Made by <strong>เภสัชกร เมธี แสนการุณ</strong>
+        </div>
+    </div>
+
+    <script>
+        // --- Constants ---
+        const S_FACTOR = 0.92; 
+        const KM_VAL = 4.0;    
+        const VMAX_POP_FACTOR = 7; 
+        const VD_FACTOR = 0.65;    
+
+        function getWeights() {
+            const sex = document.getElementById('sex').value;
+            const h = parseFloat(document.getElementById('height').value);
+            const actualBW = parseFloat(document.getElementById('actualWeight').value);
+            const display = document.getElementById('bw-display');
+
+            if (!h || !actualBW) {
+                display.innerHTML = "รอข้อมูลส่วนสูง/น้ำหนัก...";
+                return null;
+            }
+
+            let ibw = 0;
+            if (sex === 'male') {
+                ibw = 50 + 0.91 * (h - 152);
+            } else {
+                ibw = 45.5 + 0.91 * (h - 152);
+            }
+
+            let calcWeight = (actualBW < ibw) ? actualBW : ibw;
+            display.innerHTML = `🏁 IBW: <b>${ibw.toFixed(2)}</b> kg | ใช้คำนวณ: <b>${calcWeight.toFixed(2)}</b> kg`;
+            return { actual: actualBW, ibw: ibw, calc: calcWeight };
+        }
+        
+        // Auto update weight display on input
+        document.getElementById('height').addEventListener('input', getWeights);
+        document.getElementById('actualWeight').addEventListener('input', getWeights);
+        document.getElementById('sex').addEventListener('change', getWeights);
+
+        function openTab(tabNum) {
+            document.querySelectorAll('.content-section').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById('tab' + tabNum).classList.add('active');
+            document.querySelectorAll('.tab-btn')[tabNum-1].classList.add('active');
+        }
+
+        function toggleVPA() {
+            const isChecked = document.getElementById('has_vpa').checked;
+            document.getElementById('vpa_section').style.display = isChecked ? 'block' : 'none';
+        }
+
+        // --- TAB 1: Initial ---
+        function calcInitial() {
+            const w = getWeights();
+            const dose = parseFloat(document.getElementById('dose_init').value);
+            if (!w || !dose) { alert('กรุณากรอกข้อมูลให้ครบนะค้าบ 🥺'); return; }
+
+            const vmax = VMAX_POP_FACTOR * w.calc; 
+            const doseActive = dose * S_FACTOR; 
+
+            if (doseActive >= vmax) {
+                document.getElementById('result_init').style.display = 'block';
+                document.getElementById('result_init').innerHTML = `<span style="color:var(--soft-red); font-weight:600;">⚠️ Dose สูงเกิน Vmax (${vmax.toFixed(2)}) ยาจะสะสมไม่สิ้นสุด!</span>`;
+                return;
+            }
+
+            const css = (KM_VAL * doseActive) / (vmax - doseActive);
+            
+            document.getElementById('result_init').style.display = 'block';
+            document.getElementById('result_init').innerHTML = `
+                <div style="font-size:0.9rem; color:#888;">ผลการทำนาย (Population PK)</div>
+                <div style="font-size:2rem; font-weight:600; color:var(--primary-color); margin:10px 0;">
+                    ${css.toFixed(2)} <span style="font-size:1rem;">mg/L</span>
+                </div>
+                <div style="font-size:0.9rem;">Vmax (Pop): ${vmax.toFixed(2)} mg/day</div>
+            `;
+        }
+
+        // --- TAB 2: Adjustment ---
+        function calcAdjustment() {
+            const w = getWeights();
+            const dose = parseFloat(document.getElementById('dose_adj').value);
+            const cMeas = parseFloat(document.getElementById('level_ss').value);
+            const alb = parseFloat(document.getElementById('albumin').value);
+            const hasVpa = document.getElementById('has_vpa').checked;
+            const vpaLevel = parseFloat(document.getElementById('vpa_level').value) || 0;
+            const targetDose = parseFloat(document.getElementById('dose_target_adj').value);
+
+            if (!w || !dose || !cMeas || !alb) { alert('กรุณากรอกข้อมูลให้ครบถ้วนนะครับ 📝'); return; }
+            if (hasVpa && !vpaLevel) { alert('อย่าลืมระบุระดับยา VPA ด้วยนะครับ 🩸'); return; }
+
+            // --- Calculation Logic ---
+            let cCorrected = cMeas;
+            let warnMsg = "";
+
+            if (hasVpa || alb < 4.0) {
+                let albFactor = (0.9 * (alb / 4.4)) + 0.1;
+                cCorrected = cMeas / albFactor;
+
+                if (hasVpa) {
+                     cCorrected = cCorrected * (1 + (vpaLevel / 100)); 
+                }
+
+                warnMsg = `<div class="warning">
+                    <div>
+                        <strong>มีการปรับแก้ระดับยา (Corrected):</strong><br>
+                        จากเดิม ${cMeas} mg/L ➔ <u>${cCorrected.toFixed(2)} mg/L</u>
+                    </div>
+                </div>`;
+            }
+
+            const doseActive = dose * S_FACTOR;
+            const vmaxPatient = (doseActive * (KM_VAL + cCorrected)) / cCorrected;
+
+            let newMsg = "";
+            if (targetDose) {
+                const targetActive = targetDose * S_FACTOR;
+                if (targetActive >= vmaxPatient) {
+                    newMsg = `<div style="color:var(--soft-red); margin-top:10px;">⚠️ ขนาดยาใหม่สูงเกิน Vmax (${vmaxPatient.toFixed(2)})</div>`;
+                } else {
+                    const newCss = (KM_VAL * targetActive) / (vmaxPatient - targetActive);
+                    newMsg = `
+                        <hr style="border-top:1px dashed #ccc; margin:15px 0;">
+                        ที่ Dose <strong>${targetDose}</strong> mg/day<br>
+                        คาดว่าจะได้ระดับยา <br>
+                        <span style="font-size:1.8rem; font-weight:600; color:var(--primary-color);">${newCss.toFixed(2)}</span> mg/L
+                    `;
+                }
+            }
+
+            const resultDiv = document.getElementById('result_adj');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = `
+                ${warnMsg}
+                <div style="margin-top:10px;">
+                    <strong>🧬 Vmax ของผู้ป่วย:</strong> ${vmaxPatient.toFixed(2)} mg/day
+                </div>
+                ${newMsg}
+            `;
+        }
+
+        // --- TAB 3: Hold Time ---
+        function calcHoldTime() {
+            const w = getWeights();
+            const doseHold = parseFloat(document.getElementById('dose_hold').value);
+            const cCur = parseFloat(document.getElementById('c_current').value);
+            const cTarget = parseFloat(document.getElementById('c_target_hold').value);
+
+            if (!w || !doseHold || !cCur || !cTarget) { alert('กรอกข้อมูลให้ครบก่อนคำนวณนะครับ ⏳'); return; }
+
+            const doseActive = doseHold * S_FACTOR;
+            const vmaxPatient = (doseActive * (KM_VAL + cCur)) / cCur;
+            
+            const vdTotal = VD_FACTOR * w.calc; 
+            const term1 = cCur - cTarget;
+            const term2 = KM_VAL * Math.log(cCur / cTarget);
+            
+            const daysToHold = (vdTotal * (term1 + term2)) / vmaxPatient;
+
+            const rateTarget = (vmaxPatient * cTarget) / (KM_VAL + cTarget);
+            const doseTargetCalc = rateTarget / S_FACTOR;
+
+            const resultDiv = document.getElementById('result_hold');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = `
+                <div style="font-size:1.1rem;">ควรหยุดยาเป็นเวลา</div>
+                <div style="font-size:2.5rem; font-weight:600; color:var(--secondary-color); margin:10px 0;">
+                    ${daysToHold.toFixed(1)} <span style="font-size:1rem;">วัน</span>
+                </div>
+                <div style="background:white; padding:10px; border-radius:10px; border:1px solid #eee; margin-top:10px;">
+                    <strong>💊 Dose แนะนำหลังเริ่มยาใหม่</strong><br>
+                    (เพื่อให้ได้ระดับ ~${cTarget} mg/L)<br>
+                    <span style="font-size:1.4rem; color:var(--primary-color); font-weight:600;">~ ${doseTargetCalc.toFixed(0)}</span> mg/day
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
